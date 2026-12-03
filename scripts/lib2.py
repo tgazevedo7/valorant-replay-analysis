@@ -7,6 +7,9 @@ M=np.load(f'{D}/mov.npy')
 ME_PUUID=os.environ.get('VRA_PUUID') or sys.exit('defina VRA_PUUID com o seu PUUID da Riot (veja o README)')
 NAMES={'Wushu':'Jett','Thorne':'Sage','Wraith':'Omen','Gumshoe':'Cypher','Cable':'Deadlock','Cashew':'Tejo','Terra':'Waylay','Paprika':'Hush','Sarge':'Brimstone','Pandemic':'Viper','Phoenix':'Phoenix','Hunter':'Sova','Vampire':'Reyna','Clay':'Raze','Breach':'Breach','Killjoy':'Killjoy','Rift':'Astra','Grenadier':'KAY/O','Deadeye':'Chamber','Sprinter':'Neon','Stealth':'Yoru','Guide':'Skye','BountyHunter':'Fade','Mage':'Harbor','AggroBot':'Gekko','Sequoia':'Iso','Smonk':'Clove','Nox':'Vyse','Cashew':'Tejo','Terra':'Waylay','Iris':'Miks','Pine':'Veto','Aggrobot':'Gekko'}
 ps=S['ps']; sub2ps={p['Subject']:a for a,p in ps.items()}
+# um jogador as vezes nao tem OwnerExclusivePlayerInfo: liga por eliminacao o unico controlador e o unico jogador que sobraram
+_un=[c for c in set(x[1] for x in E['crev']) if c not in cr2ps]; _mp=[a for a in ps if a not in set(cr2ps.values())]
+if len(_un)==1 and len(_mp)==1: cr2ps[_un[0]]=_mp[0]
 pawn_ps={k:v[0] for k,v in ctrl.items()}; ps_pawn={}
 for k,v in pawn_ps.items():
     if v in ps and S['spawn'].get(k,'') and S['spawn'][k].endswith('_PC_C'): ps_pawn.setdefault(v,k)

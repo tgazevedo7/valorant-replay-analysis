@@ -24,6 +24,7 @@ export VRA_DEMOS=/caminho/VALORANT/Saved/Demos
 python3 scripts/fetch_assets.py        # minimapas e ícones (valorant-api.com)
 bash scripts/process_one.sh            # repita até "NADA PARA PROCESSAR"
 python3 scripts/agg_new.py             # resumo de todas as partidas
+python3 scripts/report.py              # rascunho do relatório com as tabelas
 cp viewer/index.html "$VRA_OUT/replay2d/" && python3 -m http.server -d "$VRA_OUT/replay2d"
 ```
 

@@ -42,7 +42,9 @@ eventos, para novas análises sem o replay). `scripts/agg_new.py` junta todas as
 
 ## Relatório
 
-Escreva para o jogador, em linguagem simples, comparando com o resto do lobby (mediana dos outros 9). Seções
+`scripts/report.py` gera `$VRA_OUT/relatorio_rascunho.md` com as tabelas de todas as partidas (placar, K/D,
+headshot, dano, noção de jogo, habilidades, situação na hora da morte). Use os números dele em vez de digitar à
+mão, e escreva a interpretação por cima. Escreva para o jogador, em linguagem simples, comparando com o resto do lobby (mediana dos outros 9). Seções
 que funcionaram bem: resumo com 3 padrões, tabela de partidas, mira antes do duelo, atirar em movimento,
 tap/burst/spray, noção de jogo (mortes isoladas, trades), habilidades por agente, headshot, utilidade na mão ao
 morrer, ult parada, "o que treinar" (3 itens, em ordem de impacto) e rounds para rever. Diga quando um ponto
@@ -73,6 +75,21 @@ retrato e arma de cada jogador, habilidades com dono exato, bangs, puxão/tontur
 Nomes internos dos agentes (ex.: Paprika = Hush, Smonk = Clove, Wushu = Jett) e mapas (Triad = Haven,
 Duality = Bind, Juliett = Sunset, Infinity = Abyss, Rook = Corrode, Plummet = Summit) estão em `scripts/lib2.py`
 e `scripts/header.py`. Na dúvida sobre um agente ou mecânica, pesquise antes de afirmar.
+
+## Cuidados com os números
+
+- **Rounds por partida:** use os rounds jogados (fases de ação), não a soma do placar. Uma rendição soma rounds no
+  placar que não foram jogados e não têm dados.
+- **Jogador sem dono no relatório de combate:** às vezes um jogador não tem `OwnerExclusivePlayerInfo` e as kills
+  dele somem. `lib2.py` liga por eliminação quando sobra exatamente um controlador e um jogador. Confira sempre que
+  o total de kills bate com o de mortes; o evento `MulticastNotifyKilledEnemy` é a referência.
+- Compare com o lobby pela mediana e diga o tamanho da amostra quando ela for pequena.
+
+## Patch novo
+
+Se o usuário quiser ser avisado de suporte novo no parser, crie uma tarefa agendada diária que olha o repositório
+do ValorantReplayParser (pastas `VersionedTransforms` e o README) e avisa com os comandos `git pull` e
+`dotnet publish`. A tarefa só avisa: não mexe no repositório.
 
 ## Limites
 

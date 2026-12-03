@@ -1,6 +1,6 @@
 # Analises novas a partir de extra.ndjson.gz (DATA=dir da partida)
 import os, sys, json, gzip, collections, re
-sys.path.insert(0, os.path.expanduser('~/work'))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import lib2
 from lib2 import ps, pawn_ps, ps_pawn, team, agent, ME, kills, R, rnd, state_at, sub2ps

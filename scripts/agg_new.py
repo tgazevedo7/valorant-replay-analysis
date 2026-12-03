@@ -8,7 +8,7 @@ per=[]; me_g=collections.Counter(); lob_g=collections.Counter(); me_adr=[]; lob_
 md_tot=collections.Counter(); lob_util=collections.Counter(); assists=collections.Counter(); spike=collections.Counter(); drops=collections.Counter(); tiers=[]; weap=collections.defaultdict(collections.Counter)
 for s in S:
     o=json.load(open(f'{OUT}/{s}/extra_an.json')); me=[k for k in o['gun'] if k.endswith('*')][0]; nr0=o['rounds']
-    sc=json.load(open(f'{OUT}/{s}/summary.json'))['score']; nr=sum(sc.values()); fac=nr0/nr
+    nr=nr0; fac=1.0  # rounds jogados (rendicao nao conta)
     for v in o['gun'].values(): v['adr']=round(v['adr']*fac,1)
     for v in o['steps'].values(): v['per_round']=round(v['per_round']*fac,1); v['near_enemy_per_round']=round(v['near_enemy_per_round']*fac,1)
     a=o['abilities'].get(me); row=dict(id=s,map=MAP[s],agent=me.split(' (')[0],rounds=nr)

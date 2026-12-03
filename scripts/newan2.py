@@ -1,6 +1,6 @@
 # Vida no inicio do duelo, recargas, economia (loadout) e crosshair
 import os,sys,json,gzip,collections
-sys.path.insert(0,os.path.expanduser('~/work'))
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import lib2
 from lib2 import ps,pawn_ps,team,ME,kills,R,rnd,cr2ps
 D=os.environ['DATA']
