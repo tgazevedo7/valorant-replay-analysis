@@ -1,0 +1,9 @@
+*.vrf
+*.ndjson
+*.ndjson.gz
+__pycache__/
+vod-export/
+replay2d/data/
+replay2d/maps/
+icons.json
+index.json

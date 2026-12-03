@@ -1,0 +1,80 @@
+---
+name: valorant-replay-analysis
+description: Analisa partidas de Valorant a partir dos arquivos de replay (.vrf) com o ValorantReplayParser - mira, duelos, trades, habilidades, headshot, utilidade na mão, ult, economia - e gera relatório e replay 2D. Use quando pedirem para analisar replays, VODs ou partidas de Valorant.
+---
+
+# Análise de replays de Valorant
+
+Lê os replays nativos do Valorant (`%LOCALAPPDATA%\VALORANT\Saved\Demos\*.vrf`) com o
+[ValorantReplayParser](https://github.com/michel-giehl/ValorantReplayParser) e transforma em análises do
+jogador e num replay 2D com minimapa. Não precisa gravar vídeo.
+
+## Antes de começar
+
+1. **Parser.** Precisa de um build do `CliReader` (C#/.NET 10). No Windows:
+   `git clone https://github.com/michel-giehl/ValorantReplayParser`, depois
+   `dotnet publish src/CliReader -c Release -r linux-x64 --self-contained` (para rodar numa VM Linux) ou `-r win-x64`.
+   Se o SDK instalado não bater com o `global.json`, troque `"latestPatch"` por `"latestFeature"` nele.
+2. **Variáveis:**
+   - `VRA_PUUID` (obrigatória): o PUUID da Riot do jogador. É ele que identifica "você" em todas as análises.
+     Se o usuário não souber, ache no `events.ndjson` (campo `Subject` do `BombPlayerState`) e confirme pelo agente que ele jogou.
+   - `VRA_PARSER` (obrigatória): caminho do `CliReader`.
+   - `VRA_DEMOS` (pasta dos .vrf), `VRA_OUT` (saída, padrão `~/vod-export`), `VRA_DATA` (temporária).
+3. **Minimapas e ícones:** `python3 scripts/fetch_assets.py` baixa da valorant-api.com para `$VRA_OUT/replay2d/`.
+   São arte da Riot: não publique nem commite.
+4. Python 3 com `numpy`, `matplotlib` e, de preferência, `Pillow`.
+
+## Processar replays
+
+- `scripts/process_one.sh` processa **um** replay por vez (o mais antigo ainda não analisado). Cada um leva
+  1 a 2 minutos e precisa de uns 5 GB livres enquanto roda (o export em JSON é grande e é apagado no fim).
+  Rode em primeiro plano, uma chamada por replay, até aparecer `NADA PARA PROCESSAR`.
+- `DELETE=1` apaga o .vrf depois de analisado. **Pergunte ao usuário antes** de apagar qualquer replay.
+- "NAO SUPORTADO" = patch novo que o parser ainda não suporta. A Riot criptografa os replays com chave por
+  patch; espere o autor do parser publicar o suporte e refaça o build. Não tente descobrir a chave por conta
+  própria: isso contorna a proteção da Riot.
+- Replays somem no patch seguinte ou em 21 dias: processe logo.
+
+Saída por partida em `$VRA_OUT/<id8>/`: `summary.json` (placar, mira, duelos, mortes, trades), `extra_an.json`
+(habilidades confirmadas, headshot, dano, passos, utilidade na morte, ult, lobby), `extra_an2.json` (vida no
+duelo, recargas, economia, crosshair), `seqs.json` (tap/burst/spray), `extra.ndjson.gz` (extrato compactado dos
+eventos, para novas análises sem o replay). `scripts/agg_new.py` junta todas as partidas em `achados_extra.json`.
+
+## Relatório
+
+Escreva para o jogador, em linguagem simples, comparando com o resto do lobby (mediana dos outros 9). Seções
+que funcionaram bem: resumo com 3 padrões, tabela de partidas, mira antes do duelo, atirar em movimento,
+tap/burst/spray, noção de jogo (mortes isoladas, trades), habilidades por agente, headshot, utilidade na mão ao
+morrer, ult parada, "o que treinar" (3 itens, em ordem de impacto) e rounds para rever. Diga quando um ponto
+**não** é problema (passos, recargas, economia costumam não ser).
+
+## Replay 2D
+
+`viewer/index.html` lê `index.json` (gerado por `scripts/mkindex.py`), `icons.json` e `data/<id8>.json`.
+Publique a pasta `$VRA_OUT/replay2d/` como artifact de página (hand-built HTML). Tem minimapa oficial,
+retrato e arma de cada jogador, habilidades com dono exato, bangs, puxão/tontura/ult, momentos clicáveis
+(mortes, kills, atirou andando, bang em você, morreu com kit), zoom e velocidade.
+
+## O que o replay tem (e onde)
+
+- Movimento a 128 Hz de todos: posição, yaw/pitch, velocidade (`movement.ndjson`).
+- `valorant_shot_received`: cada tiro com a arma. `MulticastNotifyDamage_Point`: cada bala que acertou, com
+  `RegionalDamage` (cabeça/corpo/perna), `IsWallPenetration`, dano e vida depois.
+- `Bomb_CombatReportComponent`: relatório de combate por round. `BombPlayerState`: `Subject` (PUUID),
+  `CompetitiveTier` (20 = Diamante 3), `CrosshairSettings`, `NumUltimatePoints`.
+- `NetMulticastApplyForceModule`: força aplicada em cada personagem (puxão do Hush =
+  `ContinuousPull`, ult = `Paprika_Levitate_DOME`, dash = `PullDash`). Efeito `FXC_Global_ConcussedWavy` =
+  tontura, com quem causou em `FXC.EffectContext`. `BlindManagerComponent` e `valorant_flash_*` = cegueira.
+- `EquipmentChargeComponent` / `SignatureAbilityResourceComponent`: cargas de habilidade a cada instante.
+- `valorant_footstep_received`: cada passo correndo. `Comp_BombEvents`: plant, defuse, quem carregava a spike.
+- `Instigator` nos objetos de habilidade: quem lançou (resolve dois jogadores com o mesmo agente).
+- `scripts/catalog.py` lista todos os tipos de evento de um export, para explorar o que mais existe.
+
+Nomes internos dos agentes (ex.: Paprika = Hush, Smonk = Clove, Wushu = Jett) e mapas (Triad = Haven,
+Duality = Bind, Juliett = Sunset, Infinity = Abyss, Rook = Corrode, Plummet = Summit) estão em `scripts/lib2.py`
+e `scripts/header.py`. Na dúvida sobre um agente ou mecânica, pesquise antes de afirmar.
+
+## Limites
+
+Sem a geometria do mapa não dá para saber o instante exato em que o inimigo apareceu na tela. Trade = assassino
+morre em até 3 s. O replay não tem voz.
