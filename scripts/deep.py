@@ -37,6 +37,16 @@ def helpers(m):
         c = min(m['CO'], key=lambda c: (c[2] - x) ** 2 + (c[3] - y) ** 2); return c[0], c[1]
     team = lambda i: V['players'][i]['t']
     return fr, rnd, alive, place, team
+def double_exposed(m, victim, t):
+    # exposicao dupla: na hora da morte havia inimigos vivos a menos de 30 m em direcoes separadas por mais de 35 graus
+    V, P = m['V'], m['P']; fr, rnd, alive, place, team = helpers(m)
+    f = fr(t - 300); vx, vy = P[f, victim, 0], P[f, victim, 1]
+    angs = []
+    for i in range(m['N']):
+        if team(i) == team(victim) or not alive(i, t - 200): continue
+        if np.hypot(P[f, i, 0] - vx, P[f, i, 1] - vy) < 3000:
+            angs.append(np.degrees(np.arctan2(P[f, i, 1] - vy, P[f, i, 0] - vx)))
+    return any(abs(wrap(a - b)) > 35 for a in angs for b in angs)
 # ---------- 1) puxao ----------
 dists = []
 for m in M:
@@ -145,6 +155,7 @@ for m in M:
             ang = abs(wrap(np.degrees(np.arctan2(ky - P[fd, 0, 1], kx - P[fd, 0, 0])) - P[fd, 0, 2] / 100))
             at = [j for j, s in enumerate(near) if np.hypot(s[0] - kx, s[1] - ky) < 450]
             dinfo = dict(ang=round(float(ang)), killer=nm(k), at_spot=bool(at), spot_checked=(checked[at[0]] if at else None), kpl=place(kx, ky))
+            dinfo['double_exposed'] = double_exposed(m, 0, death[0])
         entries.append(dict(m=V['id'], map=V['map'], r=r + 1, site=site, n=len(near), checked=sum(checked), died=dinfo is not None, death=dinfo, t=int(tE)))
         txt = f"R{r+1} · entrada no bomb {site}: a mira passou por {sum(checked)} de {len(near)} lugares comuns"
         if dinfo:
@@ -160,11 +171,25 @@ for m in M:
     V['moments'].sort(key=lambda x: x[0])
     V['spots'] = {k[1]: [[round(a), round(b), n] for a, b, n in v] for k, v in SP.items() if k[0] == V['map']}
     json.dump(V, open(m['VJ'], 'w'), separators=(',', ':'), ensure_ascii=False)
+expo = collections.Counter()
+for m in M:
+    V = m['V']; fr, rnd, alive, place, team = helpers(m)
+    for k in V['kills']:
+        t, a, v = k
+        R0 = V['rounds'][rnd(t)]
+        if not (R0['s'] - 2000 <= t <= R0['e'] + 3000): continue
+        who = 'me' if v == 0 else 'lob'
+        de = double_exposed(m, v, t)
+        traded = any(x[2] == a and team(x[1]) == team(v) and t < x[0] <= t + 3000 for x in V['kills'])
+        expo[(who, 'n')] += 1; expo[(who, 'dupla')] += de
+        if v == 0: expo[('me', 'dupla_trade' if de else 'simples_trade')] += traded; expo[('me', 'n_dupla' if de else 'n_simples')] += 1
 E = entries; D = [e for e in E if e['died']]
 summ = dict(pull_radius_m=round(R / 100, 1), pulls=len(pulls), pull_cat=dict(cat), pull_left_killed=left_kill, empty_entered=empty_entered,
             entries=len(E), entries_with_spots=sum(1 for e in E if e['n']), spots_checked=sum(e['checked'] for e in E), spots_total=sum(e['n'] for e in E),
             all_checked=sum(1 for e in E if e['n'] and e['checked'] == e['n']), deaths_on_entry=len(D),
             death_out_of_view=sum(1 for e in D if e['death']['ang'] > 45), death_at_spot=sum(1 for e in D if e['death']['at_spot']),
-            death_at_unchecked_spot=sum(1 for e in D if e['death']['at_spot'] and not e['death']['spot_checked']))
+            death_at_unchecked_spot=sum(1 for e in D if e['death']['at_spot'] and not e['death']['spot_checked']),
+            entry_deaths_double=sum(1 for e in D if e['death'].get('double_exposed')),
+            exposure={f'{a}_{b}': v for (a, b), v in expo.items()})
 json.dump(dict(summary=summ, pulls=pulls, entries=entries, spots={f'{k[0]} {k[1]}': v for k, v in SP.items()}), open(f'{OUT}/achados_profundo.json', 'w'), ensure_ascii=False, indent=1)
 print(json.dumps(summ, ensure_ascii=False))

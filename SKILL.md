@@ -49,22 +49,51 @@ O `process_one.sh` também roda, no fim de cada replay:
   Gera `achados_lugares.json` e `replay2d/lugares.json`.
 - `scripts/bang3d.py`: para cada bang, quem estava a menos de 15 m do estouro, se estava olhando para ela (ângulo
   da mira) e a altura do estouro em relação a cada um. Gera `bang3d.json`.
+- `scripts/seqmove.py`: direção do movimento no 1º tiro de cada sequência e de cada duelo seu (parado, lateral A/D,
+  frente/trás W/S, pela velocidade exata e pela direção do movimento em relação à mira) e pulo durante a rajada (altura
+  variando mais de 40 cm). Grava `move_dir` e `jumped` em `seqs.json`/`mine_duels.json` e o resumo em `achados_mov.json`.
 - `scripts/deep.py`: (1) o puxão limpou o lugar? Mede o raio real do puxão (90% dos puxados), separa cada puxão em
   pegou todos / deixou alguém / tinha inimigo e não pegou (provável parede) / lugar vazio, e vê se quem ficou matou
   alguém do time em até 6 s. (2) Entradas no bomb: junta os lugares de onde os defensores mais atiram em cada bomb,
   vê se a mira passou a até 10° de cada um nos 3 s antes de pisar no bomb e de onde veio cada morte na entrada.
+  Também mede a exposição dupla na morte (inimigos vivos a menos de 30 m em direções separadas por mais de 35°), sua e do lobby.
   Gera `achados_profundo.json`, momentos "limpa" e "entrada" e os lugares comuns (`spots`) no JSON do replay.
 Por lugar a amostra é pequena: diga isso e trate como pista para rever no replay.
 
-## Relatório
+## Relatório (diretrizes de coaching)
 
-`scripts/report.py` gera `$VRA_OUT/relatorio_rascunho.md` com as tabelas de todas as partidas (placar, K/D,
-headshot, dano, noção de jogo, habilidades, situação na hora da morte). Use os números dele em vez de digitar à
-mão, e escreva a interpretação por cima. Escreva para o jogador, em linguagem simples, comparando com o resto do lobby (mediana dos outros 9). Seções
-que funcionaram bem: resumo com 3 padrões, tabela de partidas, mira antes do duelo, atirar em movimento,
-tap/burst/spray, noção de jogo (mortes isoladas, trades), habilidades por agente, headshot, utilidade na mão ao
-morrer, ult parada, "o que treinar" (3 itens, em ordem de impacto) e rounds para rever. Diga quando um ponto
-**não** é problema (passos, recargas, economia costumam não ser).
+`scripts/report.py` gera `$VRA_OUT/relatorio_rascunho.md` com os números consolidados. **Não repita o rascunho como lista
+de estatísticas.** Transforme os dados num diagnóstico direto, causal e focado em corrigir hábitos dentro do jogo, como
+uma análise de VOD.
+
+### Regras de escrita e tom
+1. **Sem papo técnico no meio do texto:** não cite nomes de scripts, detalhes do parser ou frases como "procurei no
+   replay e achei". Limitações (como a falta de geometria do mapa) vão num único parágrafo curto no rodapé.
+2. **Sem conselho genérico:** nunca "melhore sua mira", "tenha mais noção de jogo" ou "use mais habilidades". Aponte a
+   ação mecânica exata (ex.: parar antes do 1º tiro de longe, soltar a bang antes de pegar o duelo, não trocar tiro
+   longe do time).
+3. **Cruze as causas:** conecte sintomas às causas em vez de descrever tabela por tabela (ex.: headshot baixo + burst de
+   longe que mata metade do lobby com a 1ª bala mais perto da cabeça = o tiro sai antes de parar, não falta de mira).
+4. **Confirme a hipótese antes de afirmar:** uma causa só entra no texto se os números a sustentam. Se uma hipótese comum
+   (abrir no W, pular no tiro, exposição dupla) não aparece nos dados, diga isso em uma frase.
+5. **Contexto do agente e da função:** avalie mortes isoladas, aberturas e sobra de kit pela função do agente mais jogado
+   e pelo que o kit dele faz (pesquise o kit se tiver dúvida).
+6. **Diga o que NÃO é problema:** um bloco curto com o que já está bom, para o jogador não treinar o que não precisa.
+
+### Estrutura obrigatória
+1. **Diagnóstico executivo (3 vícios principais):** os 3 padrões que mais custam rounds, como hábito → impacto nos
+   números → custo no placar.
+2. **Raio-X da mecânica de tiro:** erro da mira antes do duelo, velocidade e direção no 1º tiro (`move_dir`: parado,
+   lateral, frente_tras), pulo (`jumped`) e tap/burst/spray por distância.
+3. **Decisão, posicionamento e mapa:** mortes isoladas (≥ 11 m), mortes com o time na frente, exposição dupla, trades,
+   pontos críticos por mapa e lado, entradas no bomb.
+4. **Uso do kit:** eficiência real das habilidades (puxão que limpa ou deixa inimigo vivo, bang que cega inimigo ou
+   aliado/você) contra morte com kit ou ult na mão.
+5. **Reconstrução de 4 rounds emblemáticos:** rounds reais dos JSONs (momentos do replay 2D, `seqs.json`,
+   `achados_profundo.json`), narrados cena a cena (posição → utilidade não usada → movimento no 1º tiro → desfecho), com
+   mapa, round e tempo para o jogador abrir no replay 2D.
+6. **Plano de treino (até 3 prioridades):** em ordem de impacto, com exercício prático (Range, DM ou regra mental) e meta
+   numérica para as próximas 5 partidas.
 
 ## Replay 2D
 
