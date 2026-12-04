@@ -55,7 +55,11 @@ morrer, ult parada, "o que treinar" (3 itens, em ordem de impacto) e rounds para
 `viewer/index.html` lê `index.json` (gerado por `scripts/mkindex.py`), `icons.json` e `data/<id8>.json`.
 Publique a pasta `$VRA_OUT/replay2d/` como artifact de página (hand-built HTML). Tem minimapa oficial,
 retrato e arma de cada jogador, habilidades com dono exato, bangs, puxão/tontura/ult, momentos clicáveis
-(mortes, kills, atirou andando, bang em você, morreu com kit), zoom e velocidade.
+(mortes, kills, atirou andando, bang em você, stuns e ults, morreu com kit), zoom e velocidade.
+Stuns e ults: quem foi pego (tonto, míope, suprimido, surdo, lento, preso, revelado, levantado, derrubado) vem do
+registro do jogo, com linha até quem causou. As áreas desenhadas (cone do Rolling Thunder, trajetória da Paranoia,
+Seize, rastro do Fault Line) usam a posição real, mas forma e tamanho vêm dos guias e são aproximados; o replay
+não guarda a geometria das habilidades.
 
 ## O que o replay tem (e onde)
 
