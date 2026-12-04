@@ -89,6 +89,10 @@ uma análise de VOD.
    pontos críticos por mapa e lado, entradas no bomb.
 4. **Uso do kit:** eficiência real das habilidades (puxão que limpa ou deixa inimigo vivo, bang que cega inimigo ou
    aliado/você) contra morte com kit ou ult na mão.
+   - Compare o uso das habilidades de mobilidade ou entrada (ex.: dash) com o das de preparação (bang, puxão), por
+     rounds em que cada uma foi usada (as cargas são diferentes), e aponte quando o jogador entra de dash antes de
+     limpar ou cegar o ângulo (`dash` em `achados_profundo.json`: dash sem bang/puxão seu nos 4 s antes e o que
+     aconteceu nos 3 s seguintes).
 5. **Reconstrução de 4 rounds emblemáticos:** rounds reais dos JSONs (momentos do replay 2D, `seqs.json`,
    `achados_profundo.json`), narrados cena a cena (posição → utilidade não usada → movimento no 1º tiro → desfecho), com
    mapa, round e tempo para o jogador abrir no replay 2D.

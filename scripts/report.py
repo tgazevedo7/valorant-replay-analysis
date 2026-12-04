@@ -52,10 +52,13 @@ pm = f'{OUT}/achados_mov.json'
 if os.path.exists(pm):
     A = json.load(open(pm)); pc = lambda a, b: f"{round(100 * a / b)}%" if b else '—'
     L += ["", "## Movimento no 1º tiro (direção) e pulo", "",
-          "| | Sequências suas (kill) | Lobby (kill) | Seus duelos (ganhos) |", "|---|---|---|---|"]
+          "| | Sequências suas (kill) | Lobby (kill) | Longe > 20 m: você / lobby (kill) | Seus duelos (ganhos) |", "|---|---|---|---|---|"]
     for k, lab in (('parado', 'Parado (< 60 u/s)'), ('lateral', 'Lateral (A/D)'), ('frente_tras', 'Frente/trás (W/S)')):
         me, lb, du = A.get(f'me|{k}', {}), A.get(f'lob|{k}', {}), A.get(f'duelo|{k}', {})
-        L.append(f"| {lab} | {me.get('n', 0)} ({pc(me.get('kill', 0), me.get('n', 0))}) | {lb.get('n', 0)} ({pc(lb.get('kill', 0), lb.get('n', 0))}) | {du.get('n', 0)} ({pc(du.get('won', 0), du.get('n', 0))}) |")
+        mel, lbl = A.get(f'me|{k}@longe', {}), A.get(f'lob|{k}@longe', {})
+        L.append(f"| {lab} | {me.get('n', 0)} ({pc(me.get('kill', 0), me.get('n', 0))}) | {lb.get('n', 0)} ({pc(lb.get('kill', 0), lb.get('n', 0))}) | "
+                 f"{mel.get('n', 0)} ({pc(mel.get('kill', 0), mel.get('n', 0))}) / {lbl.get('n', 0)} ({pc(lbl.get('kill', 0), lbl.get('n', 0))}) | "
+                 f"{du.get('n', 0)} ({pc(du.get('won', 0), du.get('n', 0))}) |")
     mp, lp = A.get('me|pulo', {}), A.get('lob|pulo', {}); ms, ls = A.get('me|sem_pulo', {}), A.get('lob|sem_pulo', {})
     L.append(f"\nPulo durante a rajada: {mp.get('n', 0)} de {mp.get('n', 0) + ms.get('n', 0)} sequências suas, {lp.get('n', 0)} de {lp.get('n', 0) + ls.get('n', 0)} do lobby.")
 pp = f'{OUT}/achados_profundo.json'
@@ -64,6 +67,7 @@ if os.path.exists(pp):
     L += ["", "## Puxão, entradas e exposição", "",
           f"- Puxões: {sm['pulls']} (raio medido {sm['pull_radius_m']} m): " + ', '.join(f"{k} {v}" for k, v in sm['pull_cat'].items()) + f"; quem ficou matou alguém do time em {sm['pull_left_killed']}; lugar vazio e você entrou depois: {sm['empty_entered']}.",
           f"- Entradas no bomb: {sm['entries']}; mira passou por {sm['spots_checked']} de {sm['spots_total']} lugares comuns; mortes na entrada {sm['deaths_on_entry']} (fora da mira {sm['death_out_of_view']}, em lugar comum não checado {sm['death_at_unchecked_spot']}, com exposição dupla {sm.get('entry_deaths_double', '—')}).",
+          (lambda d, rw: f"- Dash (Hush): usado em {rw.get('C', 0)} de {rw.get('rounds', 0)} rounds, bang em {rw.get('Q', 0)}. Dash sem bang/puxão seu nos 4 s antes: {d.get('seco_n', 0)} (duelo logo depois em {d.get('seco_duelo', 0)}, morreu em 3 s em {d.get('seco_morreu3s', 0)}, matou em {d.get('seco_kill3s', 0)}); depois de bang/puxão: {d.get('com_prep_n', 0)} (morreu {d.get('com_prep_morreu3s', 0)}, matou {d.get('com_prep_kill3s', 0)}).")(sm.get('dash', {}), sm.get('rounds_with', {})),
           f"- Exposição dupla na morte (dois inimigos vivos a menos de 30 m, em direções separadas por mais de 35° e os dois mirando na vítima, até 45°): você {ex.get('me_dupla', 0)} de {ex.get('me_n', 0)}, lobby {ex.get('lob_dupla', 0)} de {ex.get('lob_n', 0)}."]
 L += ["", "## O que treinar", "", "_(escrever seguindo a seção Relatório do SKILL.md)_", ""]
 open(f'{OUT}/relatorio_rascunho.md', 'w', encoding='utf-8').write('\n'.join(L))

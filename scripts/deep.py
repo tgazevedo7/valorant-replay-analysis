@@ -187,6 +187,25 @@ for m in M:
         traded = any(x[2] == a and team(x[1]) == team(v) and t < x[0] <= t + 3000 for x in V['kills'])
         expo[(who, 'n')] += 1; expo[(who, 'dupla')] += de
         if v == 0: expo[('me', 'dupla_trade' if de else 'simples_trade')] += traded; expo[('me', 'n_dupla' if de else 'n_simples')] += 1
+# ---------- 3) dash x preparacao (bang/puxao antes) ----------
+dash = collections.Counter(); per_round = collections.Counter()
+for m in M:
+    V = m['V']; fr, rnd, alive, place, team = helpers(m)
+    if V['players'][0]['c'] != 'Paprika': continue
+    dsh = [a[0] for a in V['abil'] if a[2] == 0 and a[8] == 'dash']
+    prep = [f[0] for f in V.get('flashes', []) if f[2] == 0] + [a[0] for a in V['abil'] if a[2] == 0 and a[8] == 'puxão']
+    rounds_used = collections.defaultdict(set)
+    for t in dsh: rounds_used['C'].add(rnd(t))
+    for f in V.get('flashes', []):
+        if f[2] == 0: rounds_used['Q'].add(rnd(f[0]))
+    per_round['rounds'] += len(V['rounds']); per_round['C'] += len(rounds_used['C']); per_round['Q'] += len(rounds_used['Q'])
+    mdp = f"{OUT}/{V['id']}/mine_duels.json"; md = json.load(open(mdp)) if os.path.exists(mdp) else []
+    for t in dsh:
+        k = 'com_prep' if any(t - 4000 <= x <= t + 300 for x in prep) else 'seco'
+        du = [d for d in md if t <= d['te'] <= t + 3000 and (d.get('won') or d.get('lost'))]
+        dash[f'{k}_n'] += 1; dash[f'{k}_duelo'] += bool(du); dash[f'{k}_duelos'] += len(du); dash[f'{k}_duelos_ganhos'] += sum(1 for d in du if d.get('won'))
+        dash[f'{k}_morreu3s'] += any(kk[2] == 0 and t <= kk[0] <= t + 3000 for kk in V['kills'])
+        dash[f'{k}_kill3s'] += any(kk[1] == 0 and t <= kk[0] <= t + 3000 for kk in V['kills'])
 E = entries; D = [e for e in E if e['died']]
 summ = dict(pull_radius_m=round(R / 100, 1), pulls=len(pulls), pull_cat=dict(cat), pull_left_killed=left_kill, empty_entered=empty_entered,
             entries=len(E), entries_with_spots=sum(1 for e in E if e['n']), spots_checked=sum(e['checked'] for e in E), spots_total=sum(e['n'] for e in E),
@@ -194,6 +213,7 @@ summ = dict(pull_radius_m=round(R / 100, 1), pulls=len(pulls), pull_cat=dict(cat
             death_out_of_view=sum(1 for e in D if e['death']['ang'] > 45), death_at_spot=sum(1 for e in D if e['death']['at_spot']),
             death_at_unchecked_spot=sum(1 for e in D if e['death']['at_spot'] and not e['death']['spot_checked']),
             entry_deaths_double=sum(1 for e in D if e['death'].get('double_exposed')),
-            exposure={f'{a}_{b}': v for (a, b), v in expo.items()})
+            exposure={f'{a}_{b}': v for (a, b), v in expo.items()},
+            dash=dict(dash), rounds_with=dict(per_round))
 json.dump(dict(summary=summ, pulls=pulls, entries=entries, spots={f'{k[0]} {k[1]}': v for k, v in SP.items()}), open(f'{OUT}/achados_profundo.json', 'w'), ensure_ascii=False, indent=1)
 print(json.dumps(summ, ensure_ascii=False))
