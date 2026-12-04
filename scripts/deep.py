@@ -38,14 +38,18 @@ def helpers(m):
     team = lambda i: V['players'][i]['t']
     return fr, rnd, alive, place, team
 def double_exposed(m, victim, t):
-    # exposicao dupla: na hora da morte havia inimigos vivos a menos de 30 m em direcoes separadas por mais de 35 graus
+    # exposicao dupla: na hora da morte havia pelo menos dois inimigos vivos a menos de 30 m, em direcoes separadas por
+    # mais de 35 graus, e os dois com a mira voltada para a vitima (ate 45 graus) - assim nao conta quem olhava pra outro lado
     V, P = m['V'], m['P']; fr, rnd, alive, place, team = helpers(m)
     f = fr(t - 300); vx, vy = P[f, victim, 0], P[f, victim, 1]
     angs = []
     for i in range(m['N']):
         if team(i) == team(victim) or not alive(i, t - 200): continue
-        if np.hypot(P[f, i, 0] - vx, P[f, i, 1] - vy) < 3000:
-            angs.append(np.degrees(np.arctan2(P[f, i, 1] - vy, P[f, i, 0] - vx)))
+        dx, dy = vx - P[f, i, 0], vy - P[f, i, 1]
+        if np.hypot(dx, dy) < 3000:
+            aim_to_victim = np.degrees(np.arctan2(dy, dx))
+            if abs(wrap(aim_to_victim - P[f, i, 2] / 100.0)) <= 45:
+                angs.append(np.degrees(np.arctan2(-dy, -dx)))
     return any(abs(wrap(a - b)) > 35 for a in angs for b in angs)
 # ---------- 1) puxao ----------
 dists = []

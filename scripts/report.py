@@ -64,7 +64,7 @@ if os.path.exists(pp):
     L += ["", "## Puxão, entradas e exposição", "",
           f"- Puxões: {sm['pulls']} (raio medido {sm['pull_radius_m']} m): " + ', '.join(f"{k} {v}" for k, v in sm['pull_cat'].items()) + f"; quem ficou matou alguém do time em {sm['pull_left_killed']}; lugar vazio e você entrou depois: {sm['empty_entered']}.",
           f"- Entradas no bomb: {sm['entries']}; mira passou por {sm['spots_checked']} de {sm['spots_total']} lugares comuns; mortes na entrada {sm['deaths_on_entry']} (fora da mira {sm['death_out_of_view']}, em lugar comum não checado {sm['death_at_unchecked_spot']}, com exposição dupla {sm.get('entry_deaths_double', '—')}).",
-          f"- Exposição dupla na morte (inimigos vivos a menos de 30 m em direções separadas por mais de 35°): você {ex.get('me_dupla', 0)} de {ex.get('me_n', 0)}, lobby {ex.get('lob_dupla', 0)} de {ex.get('lob_n', 0)}."]
+          f"- Exposição dupla na morte (dois inimigos vivos a menos de 30 m, em direções separadas por mais de 35° e os dois mirando na vítima, até 45°): você {ex.get('me_dupla', 0)} de {ex.get('me_n', 0)}, lobby {ex.get('lob_dupla', 0)} de {ex.get('lob_n', 0)}."]
 L += ["", "## O que treinar", "", "_(escrever seguindo a seção Relatório do SKILL.md)_", ""]
 open(f'{OUT}/relatorio_rascunho.md', 'w', encoding='utf-8').write('\n'.join(L))
 print(f'{OUT}/relatorio_rascunho.md', len(M), 'partidas')

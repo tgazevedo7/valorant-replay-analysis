@@ -56,7 +56,7 @@ O `process_one.sh` também roda, no fim de cada replay:
   pegou todos / deixou alguém / tinha inimigo e não pegou (provável parede) / lugar vazio, e vê se quem ficou matou
   alguém do time em até 6 s. (2) Entradas no bomb: junta os lugares de onde os defensores mais atiram em cada bomb,
   vê se a mira passou a até 10° de cada um nos 3 s antes de pisar no bomb e de onde veio cada morte na entrada.
-  Também mede a exposição dupla na morte (inimigos vivos a menos de 30 m em direções separadas por mais de 35°), sua e do lobby.
+  Também mede a exposição dupla na morte (dois inimigos vivos a menos de 30 m, em direções separadas por mais de 35° e os dois com a mira voltada para a vítima, até 45°), sua e do lobby.
   Gera `achados_profundo.json`, momentos "limpa" e "entrada" e os lugares comuns (`spots`) no JSON do replay.
 Por lugar a amostra é pequena: diga isso e trate como pista para rever no replay.
 
