@@ -49,6 +49,11 @@ O `process_one.sh` também roda, no fim de cada replay:
   Gera `achados_lugares.json` e `replay2d/lugares.json`.
 - `scripts/bang3d.py`: para cada bang, quem estava a menos de 15 m do estouro, se estava olhando para ela (ângulo
   da mira) e a altura do estouro em relação a cada um. Gera `bang3d.json`.
+- `scripts/deep.py`: (1) o puxão limpou o lugar? Mede o raio real do puxão (90% dos puxados), separa cada puxão em
+  pegou todos / deixou alguém / tinha inimigo e não pegou (provável parede) / lugar vazio, e vê se quem ficou matou
+  alguém do time em até 6 s. (2) Entradas no bomb: junta os lugares de onde os defensores mais atiram em cada bomb,
+  vê se a mira passou a até 10° de cada um nos 3 s antes de pisar no bomb e de onde veio cada morte na entrada.
+  Gera `achados_profundo.json`, momentos "limpa" e "entrada" e os lugares comuns (`spots`) no JSON do replay.
 Por lugar a amostra é pequena: diga isso e trate como pista para rever no replay.
 
 ## Relatório

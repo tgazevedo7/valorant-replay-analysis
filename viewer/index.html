@@ -91,7 +91,7 @@ aside{display:grid;gap:14px;align-content:start}
 #moms button{width:100%;text-align:left;border:0;background:transparent;padding:7px 8px;border-radius:8px;display:flex;gap:8px;align-items:baseline}
 #moms button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 #moms i{flex:none;width:8px;height:8px;border-radius:50%;transform:translateY(-1px)}
-.k-death i{background:var(--enemy)}.k-kill i{background:var(--ally)}.k-moving i{background:var(--me)}.k-selfblind i{background:#fff;box-shadow:0 0 0 1px var(--mute)}.k-ctrl i{background:#ff5fd2}.k-kit i{background:#ffd34d}.k-hab i{background:#8fb7ff}
+.k-death i{background:var(--enemy)}.k-kill i{background:var(--ally)}.k-moving i{background:var(--me)}.k-selfblind i{background:#fff;box-shadow:0 0 0 1px var(--mute)}.k-ctrl i{background:#ff5fd2}.k-kit i{background:#ffd34d}.k-hab i{background:#8fb7ff}.k-limpa i{background:#c38bff}.k-entrada i{background:#ff9f43}
 #cv{touch-action:none;cursor:grab}#cv.drag{cursor:grabbing}
 #zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:4px;z-index:2}#zoom button{width:34px;height:34px;border-radius:8px;border:1px solid #2a3a48;background:#0b1118d9;color:#e8edf2;font-size:16px}
 #empty{color:var(--mute);font-size:14px}
@@ -126,7 +126,7 @@ $('#speed').innerHTML=SPEEDS.map(s=>`<button data-s="${s}" aria-pressed="${s===1
 function renderChips(){$('#chips').innerHTML=MATCHES.map(m=>`<button class="chip" data-id="${m.id}" aria-pressed="false"><b>${esc(m.map)}</b><span>${esc(m.date)} · ${esc(m.agent)} · <i class="${m.w?'w':'l'}">${m.w?'V':'D'} ${esc(m.score)}</i></span></button>`).join('');
 $('#sub').textContent=MATCHES.length+' partidas, da mais recente para a mais antiga. Escolha uma.';}
 renderChips();
-const FIL=[['all','Todos'],['death','Mortes'],['kill','Kills'],['moving','Atirou andando'],['selfblind','Bang em você'],['ctrl','Stuns e ults'],['hab','Suas habilidades'],['kit','Morreu com kit']];
+const FIL=[['all','Todos'],['death','Mortes'],['kill','Kills'],['moving','Atirou andando'],['selfblind','Bang em você'],['ctrl','Stuns e ults'],['hab','Suas habilidades'],['limpa','Puxão: limpou?'],['entrada','Entradas no bomb'],['kit','Morreu com kit']];
 const CTRL={pull:['#ff5fd2','puxado'],conc:['#ffd34d','tonto'],lift:['#a78bfa','levantado pela ult'],near:['#8b5cf6','míope'],supp:['#9ca3af','suprimido'],deaf:['#22d3ee','surdo'],slow:['#60a5fa','lento'],teth:['#fb923c','preso'],rev:['#f87171','revelado'],knock:['#facc15','derrubado']};
 const ZNAME={cone:'Rolling Thunder',line:'trajetória da Paranoia',circ:'área'};
 function ctrlRing(k,px,py,R){
@@ -306,7 +306,7 @@ function draw(){
   const r=roundAt(t),rs=D.rounds[r],from=rs.s-35000,P=frame(t),N=D.players.length;
   const dead=new Map();for(const k of D.kills){if(k[0]>=from&&k[0]<=t)dead.set(k[2],k[0]);}
   for(const pl of D.plants){if(pl[0]>=from&&pl[0]<=t&&t<=rs.e+6000){ctx.fillStyle='#ff4655';ctx.font='bold 16px Barlow';ctx.textAlign='center';const [sx,sy]=proj(pl[1],pl[2]);ctx.fillText('◆',sx,sy+5);}}
-  const k=mmImg?Math.abs(D.mm.xm)*view.S:view.s;hits=[];if(mmImg)drawLug();
+  const k=mmImg?Math.abs(D.mm.xm)*view.S:view.s;hits=[];if(mmImg)drawLug();if(filter==='entrada'&&D.spots){for(const [st,arr] of Object.entries(D.spots))for(const sp of arr){const [sx,sy]=proj(sp[0],sp[1]);ctx.strokeStyle='rgba(255,159,67,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(sx,sy,6,0,7);ctx.stroke();hits.push([sx,sy,7,`Lugar comum de defensor no bomb ${st} (${sp[2]} tiros dados dali nas suas partidas)`]);}}
   const colOf=pl=>pl.me?'#ffcf4a':pl.t==='me'?'#3fd6be':'#ff4655';
   const nm=c=>(ICON._names||{})[c]||c;
   if(abMode!=='none')for(const a of D.abil){if(!(a[0]<=t&&t<a[0]+a[1]))continue;const ow=D.players[a[2]];if(abMode==='mine'&&!ow.me)continue;
@@ -372,7 +372,7 @@ $('#abm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('#scrub').addEventListener('input',e=>{if(D)seek(D.t0+e.target.value/10000*(tEnd()-D.t0));});
 $('#rounds').addEventListener('click',e=>{const b=e.target.closest('button');if(b)seek(D.rounds[+b.dataset.r].s-2000);});
 $('#moms').addEventListener('click',e=>{const b=e.target.closest('button');if(b){seek(+b.dataset.t-4000);if(!playing)toggle();}});
-$('#filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!D)return;filter=b.dataset.f;for(const x of $('#filt').children)x.setAttribute('aria-pressed',x===b);renderMoms();});
+$('#filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!D)return;filter=b.dataset.f;for(const x of $('#filt').children)x.setAttribute('aria-pressed',x===b);renderMoms();draw();});
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.key!==' ')return;if(e.key===' '){e.preventDefault();toggle();}else if(e.key==='ArrowLeft')seek(t-5000);else if(e.key==='ArrowRight')seek(t+5000);else if(e.key==='[')jumpRound(-1);else if(e.key===']')jumpRound(1);});
 cv.addEventListener('mousemove',e=>{const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let best=null,bd=1e9;for(const h of hits){const d=Math.hypot(h[0]-x,h[1]-y);if(d<=h[2]+4&&d<bd){bd=d;best=h;}}const tp=$('#tip');if(!best){tp.hidden=true;return;}tp.textContent=best[3];tp.hidden=false;tp.style.left=Math.min(b.width-tp.offsetWidth-6,x+14)+'px';tp.style.top=(y+14)+'px';});
 cv.addEventListener('mouseleave',()=>{$('#tip').hidden=true;});

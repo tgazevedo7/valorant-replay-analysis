@@ -37,7 +37,7 @@ for f in $(ls -tr "$DEM"/*.vrf "$OUT"/_pendentes/*.vrf 2>/dev/null); do
   for x in summary.json abil.json blindstats.json mine_duels.json seqs.json header.json meta.json deaths.png extra_an.json extra_an2.json extra.ndjson.gz abil_all.json blinds.json manifest.json; do
     [ -f "$D/$x" ] && cp "$D/$x" "$OUT/$s/"
   done
-  python3 "$W/places.py" >/dev/null && python3 "$W/bang3d.py" >/dev/null || echo "aviso: places.py/bang3d.py falhou"
+  python3 "$W/places.py" >/dev/null && python3 "$W/bang3d.py" >/dev/null && python3 "$W/deep.py" >/dev/null || echo "aviso: places.py/bang3d.py/deep.py falhou"
   rm -rf "$D"; [ "${DELETE:-0}" = 1 ] && rm -f "$f"
   echo "OK $s"; echo "RESTAM $(ls "$DEM"/*.vrf 2>/dev/null | wc -l) replays na pasta"; exit 0
 done
