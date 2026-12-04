@@ -53,7 +53,12 @@ if os.path.exists(pm):
     A = json.load(open(pm)); pc = lambda a, b: f"{round(100 * a / b)}%" if b else '—'
     L += ["", "## Movimento no 1º tiro (direção) e pulo", "",
           "| | Sequências suas (kill) | Lobby (kill) | Longe > 20 m: você / lobby (kill) | Seus duelos (ganhos) |", "|---|---|---|---|---|"]
-    for k, lab in (('parado', 'Parado (< 60 u/s)'), ('lateral', 'Lateral (A/D)'), ('frente_tras', 'Frente/trás (W/S)')):
+    for k, lab in (
+        ('parado', 'Parado (< 60 u/s)'),
+        ('desacelerando', 'Desacelerando (60–150 u/s, preciso)'),
+        ('lateral', 'Lateral andando (> 150 u/s, A/D)'),
+        ('frente_tras', 'Frente/trás andando (> 150 u/s, W/S)')
+    ):
         me, lb, du = A.get(f'me|{k}', {}), A.get(f'lob|{k}', {}), A.get(f'duelo|{k}', {})
         mel, lbl = A.get(f'me|{k}@longe', {}), A.get(f'lob|{k}@longe', {})
         L.append(f"| {lab} | {me.get('n', 0)} ({pc(me.get('kill', 0), me.get('n', 0))}) | {lb.get('n', 0)} ({pc(lb.get('kill', 0), lb.get('n', 0))}) | "

@@ -66,6 +66,9 @@ Por lugar a amostra é pequena: diga isso e trate como pista para rever no repla
 de estatísticas.** Transforme os dados num diagnóstico direto, causal e focado em corrigir hábitos dentro do jogo, como
 uma análise de VOD.
 
+Antes de redigir o relatório final, leia `references/guia_coaching.md` para calibrar os critérios pela função do
+agente, os limiares de mecânica e o formato dos rounds reconstruídos.
+
 ### Regras de escrita e tom
 1. **Sem papo técnico no meio do texto:** não cite nomes de scripts, detalhes do parser ou frases como "procurei no
    replay e achei". Limitações (como a falta de geometria do mapa) vão num único parágrafo curto no rodapé.
@@ -77,7 +80,8 @@ uma análise de VOD.
 4. **Confirme a hipótese antes de afirmar:** uma causa só entra no texto se os números a sustentam. Se uma hipótese comum
    (abrir no W, pular no tiro, exposição dupla) não aparece nos dados, diga isso em uma frase.
 5. **Contexto do agente e da função:** avalie mortes isoladas, aberturas e sobra de kit pela função do agente mais jogado
-   e pelo que o kit dele faz (pesquise o kit se tiver dúvida).
+   e pelo que o kit dele faz. Os critérios por função e os padrões por tipo de habilidade estão no guia; pesquise só o
+   detalhe de kit que não estiver lá.
 6. **Diga o que NÃO é problema:** um bloco curto com o que já está bom, para o jogador não treinar o que não precisa.
 
 ### Estrutura obrigatória
@@ -131,7 +135,8 @@ não guarda a geometria das habilidades.
 
 Nomes internos dos agentes (ex.: Paprika = Hush, Smonk = Clove, Wushu = Jett) e mapas (Triad = Haven,
 Duality = Bind, Juliett = Sunset, Infinity = Abyss, Rook = Corrode, Plummet = Summit) estão em `scripts/lib2.py`
-e `scripts/header.py`. Na dúvida sobre um agente ou mecânica, pesquise antes de afirmar.
+e `scripts/header.py`. A função de cada agente está no guia; na dúvida sobre um agente ou mecânica que não esteja
+lá, pesquise antes de afirmar.
 
 ## Cuidados com os números
 

@@ -1,4 +1,4 @@
-# Direcao do movimento no 1o tiro (parado / frente-tras no W ou S / lateral no A ou D) e pulo durante a rajada.
+# Direcao do movimento no 1o tiro (parado < 60 u/s / desacelerando 60-150 u/s, ainda preciso / frente-tras no W ou S e lateral no A ou D, >= 150 u/s) e pulo durante a rajada.
 # Usa o JSON do replay 2D (posicao, mira e altura a 10 quadros/s) + a velocidade exata (128 Hz) ja salva em seqs.json/mine_duels.json.
 # Acrescenta move_dir e jumped em <id>/seqs.json e <id>/mine_duels.json e gera achados_mov.json com o resumo de todas as partidas.
 import os, json, glob, base64, collections, numpy as np
@@ -7,7 +7,8 @@ RIFLES = {'Vandal', 'Phantom'}
 wrap = lambda a: (a + 180) % 360 - 180
 def classify(spd, vx, vy, yaw):
     if spd < 60: return 'parado'
-    if np.hypot(vx, vy) < 1: return 'parado'
+    if spd < 150: return 'desacelerando'  # Dentro da zona morta de rifle (~149 u/s): tiro preciso
+    if np.hypot(vx, vy) < 1: return 'desacelerando'
     diff = abs(wrap(np.degrees(np.arctan2(vy, vx)) - yaw))
     return 'frente_tras' if (diff <= 40 or diff >= 140) else 'lateral'
 agg = collections.defaultdict(lambda: collections.Counter())
