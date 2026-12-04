@@ -32,11 +32,12 @@ for f in $(ls -tr "$DEM"/*.vrf "$OUT"/_pendentes/*.vrf 2>/dev/null); do
   python3 "$W/analyze.py" >/dev/null && python3 "$W/abil.py" >/dev/null && python3 "$W/dash.py" >/dev/null \
     && python3 "$W/blindan.py" >/dev/null && python3 "$W/spray.py" >/dev/null \
     && python3 "$W/newan.py" >/dev/null && python3 "$W/newan2.py" >/dev/null
-  mkdir -p "$OUT/replay2d/data" && python3 "$W/gen2d.py" "$OUT/replay2d/data/$s.json" >/dev/null && python3 "$W/mkindex.py" >/dev/null
+  mkdir -p "$OUT/replay2d/data" && python3 "$W/gen2d.py" "$OUT/replay2d/data/$s.json" >/dev/null && python3 "$W/traj.py" "$D" "$OUT/replay2d/data/$s.json" && python3 "$W/mkindex.py" >/dev/null
   mkdir -p "$OUT/$s"
   for x in summary.json abil.json blindstats.json mine_duels.json seqs.json header.json meta.json deaths.png extra_an.json extra_an2.json extra.ndjson.gz abil_all.json blinds.json manifest.json; do
     [ -f "$D/$x" ] && cp "$D/$x" "$OUT/$s/"
   done
+  python3 "$W/places.py" >/dev/null && python3 "$W/bang3d.py" >/dev/null || echo "aviso: places.py/bang3d.py falhou"
   rm -rf "$D"; [ "${DELETE:-0}" = 1 ] && rm -f "$f"
   echo "OK $s"; echo "RESTAM $(ls "$DEM"/*.vrf 2>/dev/null | wc -l) replays na pasta"; exit 0
 done

@@ -38,7 +38,18 @@ jogador e num replay 2D com minimapa. Não precisa gravar vídeo.
 Saída por partida em `$VRA_OUT/<id8>/`: `summary.json` (placar, mira, duelos, mortes, trades), `extra_an.json`
 (habilidades confirmadas, headshot, dano, passos, utilidade na morte, ult, lobby), `extra_an2.json` (vida no
 duelo, recargas, economia, crosshair), `seqs.json` (tap/burst/spray), `extra.ndjson.gz` (extrato compactado dos
-eventos, para novas análises sem o replay). `scripts/agg_new.py` junta todas as partidas em `achados_extra.json`.
+eventos, para novas análises sem o replay; guarda a posição dos projéteis em voo). `scripts/agg_new.py` junta todas
+as partidas em `achados_extra.json`.
+
+O `process_one.sh` também roda, no fim de cada replay:
+- `scripts/traj.py`: trajetória 3D de cada projétil (bang, puxão, flecha, granada...) com quem lançou, o ponto em
+  que a bang/puxão do Hush mudou de direção e os momentos "Suas habilidades" (de onde → para onde e o resultado).
+- `scripts/places.py`: tudo por mapa, lado (ataque/defesa) e lugar (callouts da valorant-api): tempo vivo, kills,
+  mortes, duelos, mortes isoladas e com trade, e cada habilidade sua com de onde, para onde e o que pegou.
+  Gera `achados_lugares.json` e `replay2d/lugares.json`.
+- `scripts/bang3d.py`: para cada bang, quem estava a menos de 15 m do estouro, se estava olhando para ela (ângulo
+  da mira) e a altura do estouro em relação a cada um. Gera `bang3d.json`.
+Por lugar a amostra é pequena: diga isso e trate como pista para rever no replay.
 
 ## Relatório
 
@@ -55,7 +66,11 @@ morrer, ult parada, "o que treinar" (3 itens, em ordem de impacto) e rounds para
 `viewer/index.html` lê `index.json` (gerado por `scripts/mkindex.py`), `icons.json` e `data/<id8>.json`.
 Publique a pasta `$VRA_OUT/replay2d/` como artifact de página (hand-built HTML). Tem minimapa oficial,
 retrato e arma de cada jogador, habilidades com dono exato, bangs, puxão/tontura/ult, momentos clicáveis
-(mortes, kills, atirou andando, bang em você, stuns e ults, morreu com kit), zoom e velocidade.
+(mortes, kills, atirou andando, bang em você, stuns e ults, suas habilidades, morreu com kit), zoom e velocidade.
+Cada habilidade que voa mostra o caminho real (com quique), e o painel "Por lugar" pinta no mapa kills/mortes de
+cada callout somando as partidas daquele mapa. O botão **3D** abre uma vista girável (three.js via jsDelivr) com o
+minimapa como chão, os jogadores na altura real e as trajetórias no ar; sem paredes, porque o replay não traz a
+geometria do mapa. A altura dos jogadores vem de `posz` (gerado pelo `gen2d.py`).
 Stuns e ults: quem foi pego (tonto, míope, suprimido, surdo, lento, preso, revelado, levantado, derrubado) vem do
 registro do jogo, com linha até quem causou. As áreas desenhadas (cone do Rolling Thunder, trajetória da Paranoia,
 Seize, rastro do Fault Line) usam a posição real, mas forma e tamanho vêm dos guias e são aproximados; o replay
@@ -97,5 +112,5 @@ do ValorantReplayParser (pastas `VersionedTransforms` e o README) e avisa com os
 
 ## Limites
 
-Sem a geometria do mapa não dá para saber o instante exato em que o inimigo apareceu na tela. Trade = assassino
+Sem a geometria do mapa não dá para saber o instante exato em que o inimigo apareceu na tela, nem se havia parede entre a bang e quem não ficou cego. Não extraia a geometria dos arquivos do jogo. Trade = assassino
 morre em até 3 s. O replay não tem voz.

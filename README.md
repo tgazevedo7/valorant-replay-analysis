@@ -10,8 +10,9 @@ Python para medir:
 - habilidades confirmadas pelo próprio jogo (puxão, tontura, ult, cegueira), com quem lançou;
 - headshot e dano por bala, utilidade na mão ao morrer, ult parada;
 - vida no início do duelo, recargas, economia, passos, rank e crosshair do lobby.
+- tudo por lugar do mapa e lado (ataque/defesa), trajetória 3D das habilidades e se o inimigo olhava para a bang.
 
-Também gera um **replay 2D** em HTML com minimapa, habilidades e momentos clicáveis.
+Também gera um **replay 2D** em HTML com minimapa, habilidades com trajetória, momentos clicáveis, painel por lugar e vista 3D.
 
 Também funciona como **skill do Claude** (`SKILL.md`).
 

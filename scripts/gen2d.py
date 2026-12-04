@@ -12,12 +12,14 @@ players=[dict(n=agent(a),c=code(a),t='me' if team.get(a)==myteam else 'op',me=a=
 FPS=10; t_start=max(0,R[0][0]-35000); t_end=R[-1][1]+6000
 grid=np.arange(t_start,t_end,1000//FPS); nf=len(grid)
 P=np.zeros((nf,len(order),3),np.int16)
+Z=np.zeros((nf,len(order)),np.int16)
 for a in order:
     arr=by_guid.get(ps_pawn.get(a))
     if arr is None: continue
     i=np.clip(np.searchsorted(arr[:,0],grid,side='right')-1,0,len(arr)-1)
     P[:,idx[a],0]=np.clip(arr[i,2],-32000,32000); P[:,idx[a],1]=np.clip(arr[i,3],-32000,32000)
     P[:,idx[a],2]=np.round(((arr[i,5]+180)%360-180)*100).astype(np.int16)
+    Z[:,idx[a]]=np.clip(arr[i,4],-32000,32000)
 # background
 Pa=M[np.isin(M[:,1],list(ps_pawn.values()))]
 xs,ys=Pa[:,2],Pa[:,3]; pad=600
@@ -165,6 +167,6 @@ if os.path.exists(f'{D}/extra_an.json'):
     mom.sort()
 sc=S2['score']; opp='Red' if myteam=='Blue' else 'Blue'
 out=dict(id=os.path.basename(D),map=H_['map'],date=H_['date'],patch=H_['patch'],agent=agent(ME),score=[sc[myteam],sc[opp]],players=players,ext=ext,bg=bg,
-  fps=FPS,t0=int(t_start),nf=int(nf),pos=base64.b64encode(P.tobytes()).decode(),rounds=rounds,kills=K,shots=shots,blinds=blinds,abil=abil,plants=plants,moments=mom,mm=mi,weapons=WL,flashes=fl,ctrl=ctrl,zones=zones)
+  fps=FPS,t0=int(t_start),nf=int(nf),pos=base64.b64encode(P.tobytes()).decode(),posz=base64.b64encode(Z.tobytes()).decode(),rounds=rounds,kills=K,shots=shots,blinds=blinds,abil=abil,plants=plants,moments=mom,mm=mi,weapons=WL,flashes=fl,ctrl=ctrl,zones=zones)
 json.dump(out,open(OUTF,'w'),separators=(',',':'),ensure_ascii=False)
 print(os.path.basename(D),H_['map'],nf,'frames',round(os.path.getsize(OUTF)/1e6,2),'MB','moments',len(mom),'abil',len(abil),'blinds',len(blinds))
